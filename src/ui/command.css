@@ -1,0 +1,184 @@
+/* The outer plate stays still while the graphics inside the monitor update. */
+.modal.launch-console, .modal.hotline-duel {
+  --lamp: #87ffe1;
+  --amber: #ffc47a;
+  --mono: ui-monospace, "SF Mono", Consolas, monospace;
+  --bevel: 0 3px 0 #030b13, inset 0 1px #fff3, inset 0 -2px #0003;
+}
+.modal.launch-console {
+  width: min(1060px, calc(100% - 1.2rem));
+  max-width: none;
+  max-height: 94dvh;
+  margin: auto;
+  padding: 1.35rem;
+  color: var(--text);
+  background: linear-gradient(135deg, #30445b, #152638 44%, #102032 72%, #1d3146);
+  border: 1px solid #baddff55;
+  box-shadow: inset 0 2px #fff2, inset 0 -4px #0005, 0 22px 70px #0009;
+  gap: 1rem;
+  overscroll-behavior: contain;
+}
+.launch-console::backdrop { background: #010813c9; backdrop-filter: blur(6px); }
+.launch-console:not([open]) { display: none; }
+.console-heading, .display-caption, .defcon-lights, .indicator-bank { display: flex; align-items: center; justify-content: space-between; }
+.console-heading { gap: 10px; }
+.console-heading h2 { margin-top: .3rem; }
+.defcon-lights, .display-caption, .indicator-bank, .hold-status {
+  font: 600 .76rem/1.4 var(--mono);
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+.defcon-lights, .indicator-bank, .mission-readout, .release-panel {
+  border-radius: 12px;
+  padding: .6rem;
+  background: #081521;
+  box-shadow: inset 0 2px 5px #0009, 0 1px 1px #fff2;
+}
+.defcon-lights { gap: 4px; color: #bed0e1; }
+.defcon-lights span { margin-inline: .4rem; }
+.defcon-lights b { padding: 4px 8px; border-radius: 5px; background: #213244; color: #90a6b8; }
+.defcon-lights [data-lit=true] { background: var(--lamp); color: #032d30; box-shadow: 0 0 14px #92ffe680; }
+.defcon-lights [data-lit=true]:nth-last-child(-n+3) { background: var(--amber); box-shadow: 0 0 14px #ffb05888; }
+.defcon-lights [data-lit=true]:last-child { background: #ff7f77; box-shadow: 0 0 14px #ff545880; }
+.console-body { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.25rem; }
+.command-display, .switchboard { min-width: 0; display: grid; grid-template-columns: minmax(0,1fr); gap: .65rem; }
+.command-display { align-content: start; }
+.route-monitor {
+  overflow: hidden;
+  border-radius: 18px;
+  border: 5px solid #07121d;
+  background: radial-gradient(ellipse, #163942, #051522 78%);
+  box-shadow: 0 1px 2px #dcf8ff59, 0 -2px 3px #0006, inset 0 0 26px #0009;
+}
+.route { display: block; width: 100%; overflow: hidden; }
+.route-line { stroke: #ffde92; stroke-width: 2.8; stroke-dasharray: 10 5; animation: trace-order 1.2s linear infinite; }
+[data-kind=nuclear] .route-line { stroke: #ff9585; }
+[data-kind=air] .route-line { stroke: var(--lamp); }
+@keyframes trace-order { to { stroke-dashoffset: -30; } }
+.display-caption { gap: 8px; padding: .65rem .9rem; color: #a1d8d7; background: #0b232c; }
+.display-caption:first-child { color: var(--lamp); }
+.display-caption span:last-child { text-align: right; }
+.display-caption:first-child span:last-child { color: #ffab91; }
+.mission-readout { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .75rem; padding: .75rem 1rem; }
+.mission-readout svg, .mission-readout strong { display: block; color: var(--lamp); }
+.mission-readout div:last-child { text-align: right; }
+.mission-readout p, .mission-readout small { font-size: .84rem; color: var(--muted); }
+.indicator-bank { gap: 5px; font-size: .7rem; }
+.indicator-bank span { flex: 1; display: grid; justify-items: center; gap: .18rem; color: #bdcedd; }
+.indicator-bank b { color: var(--amber); }
+.indicator-bank i, .weapon-keys button::after {
+  content: ""; display: block; height: 6px; width: 26px; border-radius: 6px;
+  background: var(--amber); box-shadow: 0 0 8px #ffb26f66;
+}
+.indicator-bank [data-ready=true] b { color: var(--lamp); }
+.indicator-bank [data-ready=true] i, .weapon-keys [aria-pressed=true]::after {
+  background: var(--lamp); box-shadow: 0 0 10px #5bffd8aa;
+}
+.switchboard {
+  align-content: start;
+  padding: 1rem;
+  background: #08152370;
+  border-radius: 18px;
+  border: 1px solid #c1dfff20;
+  gap: .8rem;
+}
+.switchboard .section-label { margin-bottom: -.45rem; color: #bdcfe2; }
+.launch-console button:not(.ghost) { border-radius: 10px; box-shadow: var(--bevel); min-height: 40px; }
+.switchboard button:not(.primary,.release,.safety-cover), .console-footer button:not(.danger) {
+  background: linear-gradient(#354c62,#203347);
+  border-color: #63829b59;
+}
+.switchboard button[aria-pressed=true]:enabled {
+  background: linear-gradient(#10404a,#185257);
+  color: #afffeb; border-color: #5dc7b5; box-shadow: inset 0 2px 6px #0006, 0 1px #fff2;
+  transform: translateY(2px);
+}
+.switchboard .weapon-keys, .switchboard .objectives { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.switchboard .objectives { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.weapon-keys button { display: grid; gap: 6px; justify-items: center; align-content: space-between; }
+.weapon-keys button::after { background: #0a1826; box-shadow: inset 0 1px 3px #010710; }
+.salvo-keys { flex-wrap: nowrap; }
+.salvo-keys button { font: 700 1rem var(--mono); padding-inline: 0; }
+.launch-console button:hover:enabled { filter: brightness(1.2); }
+.launch-console button:active:enabled { transform: translateY(3px); box-shadow: inset 0 2px 6px #0005; }
+.launch-console .switchboard > button { min-height: 48px; }
+.readiness::before {
+  content: ""; display: inline-block; width: 26px; height: 32px; margin-right: 1rem; vertical-align: middle;
+  border: 3px solid #06111f; border-radius: 6px;
+  background: linear-gradient(#6d4731 15%,#ffc078 20% 42%,#71462d 55%,#141824 90%);
+}
+.key-grid { text-align: center; color: var(--amber); font: 600 .86rem var(--mono); }
+.key-grid label::before {
+  content: ""; width: 44px; height: 44px; margin: .5rem auto; border-radius: 50%;
+  border: 4px solid #0b1828;
+  background: linear-gradient(90deg,transparent 44%,#0b1622 45% 55%,transparent 56%),radial-gradient(#708397,#273a50);
+  box-shadow: inset 0 0 4px #def8ff80, 0 2px 4px #000a;
+  transition: transform .28s;
+}
+.key-grid [data-fit=true] { color: var(--lamp); }
+.key-grid [data-fit=true]::before { transform: rotate(45deg); box-shadow: 0 0 9px #87ffe19c; }
+.key-grid[data-accepted=true] label::before { transform: rotate(90deg); }
+.key-grid input { background: #071422; text-align: center; font: 600 1.3rem var(--mono); letter-spacing: .2em; }
+.hold-status { color: var(--amber); font-size: .94rem; }
+.release-panel { display: grid; gap: .85rem; padding: .9rem; }
+.release-panel .safety-cover {
+  color: #ffe4ab;
+  background: linear-gradient(90deg,#0000,#252d37 14% 86%,#0000),repeating-linear-gradient(-55deg,#e4ab4d 0 8px,#0d1926 8px 16px);
+  border-color: #ffc47894;
+  min-height: 65px;
+}
+.release-panel .safety-cover[aria-expanded=true] { border-color: #76879a; background: #263c52; }
+.release-interlock {
+  display: grid; place-items: center; min-height: 76px; border-radius: 38px;
+  background: repeating-linear-gradient(-55deg,#101f30 0 8px,#152739 8px 16px);
+  color: var(--muted); font: 700 .85rem var(--mono); text-transform: uppercase; letter-spacing: .14em;
+}
+.release-panel .release {
+  min-height: 76px; border: 2px solid #ff9888; border-radius: 38px;
+  font-weight: 750; color: white; background: linear-gradient(#d54641,#971f26);
+  box-shadow: inset 0 3px #fff3, 0 4px #640c17, 0 5px 18px #fc333554;
+  animation: enter .24s ease-out;
+}
+.console-footer { position: sticky; bottom: -1.35rem; background: #142639; border-radius: 14px; padding: .7rem; z-index: 1; }
+.console-footer button.danger { background: linear-gradient(#843941,#582733); color: #fff; }
+
+.hotline-duel .console-heading svg { vertical-align: middle; color: #ff9789; }
+.hotline-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  border-block: 1px solid var(--line); padding-block: 1rem;
+}
+.hotline-link > div { display: grid; justify-items: center; gap: .6rem; text-align: center; }
+.hotline-link svg { flex: 1; max-width: 76px; min-width: 0; color: var(--accent); }
+.hotline-duel [role=status] { color: #cce9f4; padding-block: .5rem; }
+.hotline-duel .option-list { grid-template-columns: repeat(2, minmax(0,1fr)); gap: .7rem; }
+.hotline-duel .option-list button { display: grid; gap: .28rem; text-align: left; }
+.hotline-duel button {
+  background: linear-gradient(#344b61,#213448);
+  border-left: 4px solid #fbad79; box-shadow: var(--bevel);
+}
+.hotline-duel button:nth-child(-n+2) { border-left-color: var(--accent); }
+.hotline-duel button:hover { filter: brightness(1.15); }
+.hotline-duel button:active { transform: translateY(2px); }
+
+@media (max-width: 820px) {
+  .hotline-duel .option-list { grid-template-columns: minmax(0,1fr); }
+  .hotline-duel .console-heading h2 { font-size: 1rem; }
+  .hotline-duel .eyebrow { font-size: .62rem; }
+  .console-body { grid-template-columns: minmax(0,1fr); gap: .6rem; }
+  .modal.launch-console { padding: .75rem; width: min(510px, 97%); gap: .6rem; }
+  .route { max-height: 21dvh; }
+  .mission-readout { font-size: .84rem; padding: .5rem; }
+  .indicator-bank { font-size: .62rem; }
+  .console-heading h2 { font-size: 1rem; }
+  .console-heading .eyebrow, .display-caption { font-size: .6rem; }
+  .defcon-lights { display: grid; grid-template-columns: repeat(5,auto); font-size: .65rem; text-align: center; padding: 4px; }
+  .defcon-lights span { grid-column: 1/-1; }
+  .defcon-lights b { padding: 3px 5px; }
+  .switchboard { padding: .7rem; }
+  .console-footer { bottom: -.75rem; padding: .5rem .25rem; }
+  .launch-console button { font-size: .78rem; padding-inline: .4rem; }
+  .switchboard .progress-steps li { font-size: .67rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-line { animation: none; }
+}

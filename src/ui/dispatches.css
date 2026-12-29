@@ -1,0 +1,43 @@
+.dispatch-pin { cursor:pointer; }
+.dispatch-pin:is(:hover,:focus) rect { fill:white; stroke:#0e7464; }
+.game-shell .action-receipt { z-index:27; }
+.dispatch-sheet {
+  color:#edf6ff; width:min(820px,96vw); max-height:92dvh; overflow:auto; padding:0;
+  border-radius:25px; border:1px solid #91ccc64d; background:#0c1e31; box-shadow:0 25px 110px #000b;
+}
+.dispatch-sheet::backdrop { background:#020c18bb; backdrop-filter:blur(6px); }
+.sheet-close { position:absolute; right:12px; top:10px; z-index:1; border-radius:50%; width:32px; height:32px; padding:0; }
+.dispatch-layout { display:grid; grid-template-columns: .96fr 1.04fr; }
+.wire-story,.wire-options { display:flex; flex-direction:column; gap:13px; padding:29px 22px; }
+.wire-story {
+  background:linear-gradient(160deg,#2d696758,transparent 66%),repeating-linear-gradient(0deg,#b4eeff08 0 1px,transparent 1px 20px),#102b40;
+  border-right:1px solid #a1f6f122;
+}
+.wire-story h2 { font:600 clamp(24px,3.1vw,36px)/1.08 Georgia,serif; letter-spacing:-.03em; }
+.wire-story p { font-size:15px; color:#dceef5; line-height:1.56; }
+.wire-story strong { font-size:13px; color:#ace2d8; }
+.wire-story>svg { color:#87ebd4; width:100%; }
+.wire-story aside,.record-book,.sealed-order { border-radius:15px; padding:12px; background:#04122280; font-size:13px; }
+.wire-story>small,.wire-options>small:first-child,.sealed-order>small:first-child {
+  text-transform:uppercase; font:600 11px/1.5 var(--mono,monospace); color:#9eeede; letter-spacing:1.1px;
+}
+.wire-story small:last-child { margin-top:auto; }
+.wire-options { gap:9px; }
+.wire-options>button[aria-pressed] { display:grid; gap:5px; text-align:left; border-radius:15px; padding:12px; }
+.wire-options>button[aria-pressed=true] { border-color:#68e6cc; box-shadow:inset 3px 0 #68e6cc; }
+.wire-options small,.sealed-order small { font-size:12px; line-height:1.35; color:#bdd0e0; }
+.wire-options span,.seat-row { display:flex; gap:4px; flex-wrap:wrap; }
+.wire-options em { font-size:11px; font-style:normal; background:#071b2b9e; border-radius:7px; padding:4px; text-transform:capitalize; color:#d2f5f1; }
+.assembly { flex:1; min-width:100px; text-align:center; font-size:13px; }
+.assembly svg { width:100%; }
+.record-book p { border-top:1px solid #d5efff22; padding:8px; }
+.sealed-order { display:grid; gap:8px; border:1px solid #fcb58b55; }
+.sealed-order>small:first-child { color:#ffc48f; }
+.priority-strip .story-alert { background:linear-gradient(112deg,#206461,#122d40); border:1px solid #7defd955; }
+@media(max-width:660px) {
+  .dispatch-layout { display:block; }
+  .wire-story,.wire-options { padding:18px 15px; gap:9px; }
+  .wire-story h2 { margin-right:30px; }
+  .wire-story>svg { height:32px; }
+  .wire-story p { font-size:14px; }
+}

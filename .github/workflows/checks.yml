@@ -1,0 +1,43 @@
+name: Simulation checks
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.event_name == 'push' || !startsWith(github.head_ref, 'feature/') || github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - name: Check desktop and mobile interactions
+        run: |
+          npm install --prefix "$RUNNER_TEMP/smoke" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          cp scripts/browser-check.mjs "$RUNNER_TEMP/smoke/"
+          npm run preview -- --host 127.0.0.1 --strictPort &
+          trap 'kill $!' EXIT
+          curl -fsS --retry 10 --retry-connrefused http://127.0.0.1:4173 >/dev/null
+          node "$RUNNER_TEMP/smoke/browser-check.mjs"
+      - name: Save desktop and mobile previews
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: statecraft-previews
+          path: screenshots/*.png
+          retention-days: 7
+          if-no-files-found: ignore
