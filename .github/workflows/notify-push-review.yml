@@ -1,0 +1,68 @@
+name: Notify push review
+
+on:
+  push:
+    branches:
+      - "**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify review webhook
+        shell: bash
+        env:
+          PUSH_REVIEW_WEBHOOK_URL: ${{ secrets.PUSH_REVIEW_WEBHOOK_URL }}
+          PUSH_REVIEW_WEBHOOK_AUTH: ${{ secrets.PUSH_REVIEW_WEBHOOK_AUTH }}
+          EVENT_NAME: ${{ github.event_name }}
+          REPOSITORY: ${{ github.repository }}
+          EVENT_JSON: ${{ toJson(github.event) }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PUSH_REVIEW_WEBHOOK_URL}" ] || [ -z "${PUSH_REVIEW_WEBHOOK_AUTH}" ]; then
+            echo "Skipping push review webhook: PUSH_REVIEW_WEBHOOK_URL or PUSH_REVIEW_WEBHOOK_AUTH is not set."
+            exit 0
+          fi
+          printf '%s' "${EVENT_JSON}" > event.json
+          jq -cj \
+            --arg event "${EVENT_NAME}" \
+            --arg repository "${REPOSITORY}" \
+            '{
+              event: $event,
+              repository: $repository,
+              ref: .ref,
+              before: .before,
+              after: .after,
+              compare: .compare,
+              pusher: (.pusher.name // .sender.login // null),
+              commits: [
+                (.commits // [])[] | {
+                  id: .id,
+                  message: .message,
+                  url: .url,
+                  author: (.author.name // null),
+                  timestamp: .timestamp,
+                  added: (.added // []),
+                  modified: (.modified // []),
+                  removed: (.removed // [])
+                }
+              ]
+            }' event.json > payload.json
+          curl --fail-with-body \
+            --silent --show-error \
+            --retry 3 \
+            --retry-delay 2 \
+            --retry-connrefused \
+            --connect-timeout 10 \
+            --max-time 30 \
+            --request POST \
+            --header "Content-Type: application/json" \
+            --header "Authorization: ${PUSH_REVIEW_WEBHOOK_AUTH}" \
+            --data @payload.json \
+            --url "${PUSH_REVIEW_WEBHOOK_URL}"
+          printf '\n'
+          echo "Posted ${EVENT_NAME} event for ${REPOSITORY}."
